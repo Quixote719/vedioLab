@@ -1,25 +1,46 @@
-import { CalculateMetadataFunction, Composition } from "remotion";
+import { AbsoluteFill, Sequence } from "remotion";
+import { ERAS, eraStartFrame } from "./data/eras";
+import { EndingScene } from "./scenes/ending/EndingScene";
+import { ForumScene } from "./scenes/forum/ForumScene";
+import { LiveScene } from "./scenes/live/LiveScene";
+import { MicroblogScene } from "./scenes/microblog/MicroblogScene";
+import { OfficialAccountScene } from "./scenes/officialAccount/OfficialAccountScene";
+import { OpeningScene } from "./scenes/opening/OpeningScene";
+import { ShortVideoScene } from "./scenes/shortVideo/ShortVideoScene";
 
-type Props = {};
-
-const calculateMetadata: CalculateMetadataFunction<Props> = () => {
-  return {};
-};
-
-export const MyComposition = () => {
+export const EvolutionVideo: React.FC = () => {
   return (
-    <Composition
-      id="MyComp"
-      component={MyComponent}
-      durationInFrames={60}
-      fps={30}
-      width={1280}
-      height={720}
-      calculateMetadata={calculateMetadata}
-    />
+    <AbsoluteFill style={{ backgroundColor: "#0f172a" }}>
+      {ERAS.map((era) => {
+        const scene = (() => {
+          switch (era.id) {
+            case "opening":
+              return <OpeningScene era={era} />;
+            case "forum":
+              return <ForumScene era={era} />;
+            case "microblog":
+              return <MicroblogScene era={era} />;
+            case "official-account":
+              return <OfficialAccountScene era={era} />;
+            case "short-video":
+              return <ShortVideoScene era={era} />;
+            case "live":
+              return <LiveScene era={era} />;
+            case "ending":
+              return <EndingScene era={era} />;
+          }
+        })();
+        return (
+          <Sequence
+            key={era.id}
+            from={eraStartFrame(era.id)}
+            durationInFrames={era.durationInFrames}
+            name={era.title}
+          >
+            {scene}
+          </Sequence>
+        );
+      })}
+    </AbsoluteFill>
   );
-};
-
-export const MyComponent: React.FC<Props> = () => {
-  return null;
 };
